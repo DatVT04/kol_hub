@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>KOL Hub</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Inter',sans-serif;background:#F8FAFC;color:#111827}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:3px}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;outline:none}
+table{border-collapse:collapse;width:100%}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const KOLS=[
+  {id:"k1",name:"Nguyễn Thị Hoa",nick:"HoaKol",av:"NH",tier:"Macro",ch:"TikTok",status:"Đang hợp tác",followers:320000,er:7.4,views:180000,cats:["Beauty","Lifestyle"],fee:15000000,ot:92,cmp:8},
+  {id:"k2",name:"Trần Văn Minh",nick:"MinhReview",av:"TM",tier:"Micro",ch:"YouTube",status:"Đã hợp tác",followers:85000,er:4.2,views:45000,cats:["Tech","Gaming"],fee:8000000,ot:85,cmp:5},
+  {id:"k3",name:"Lê Phương Anh",nick:"AnhPhong",av:"LA",tier:"Mega",ch:"Instagram",status:"Đang hợp tác",followers:720000,er:3.8,views:95000,cats:["Fashion","Travel"],fee:35000000,ot:78,cmp:12},
+  {id:"k4",name:"Phạm Đức Long",nick:"LongFit",av:"PL",tier:"Micro",ch:"TikTok",status:"Tiềm năng",followers:55000,er:9.1,views:62000,cats:["Fitness","Health"],fee:5000000,ot:100,cmp:2},
+  {id:"k5",name:"Vũ Thị Mai",nick:"MaiChef",av:"VM",tier:"Macro",ch:"Facebook",status:"Đang hợp tác",followers:215000,er:2.9,views:38000,cats:["Food","Cooking"],fee:12000000,ot:95,cmp:6},
+  {id:"k6",name:"Hoàng Quốc Bảo",nick:"BaoCeleb",av:"HB",tier:"Celebrity",ch:"Instagram",status:"Đã hợp tác",followers:2100000,er:2.1,views:420000,cats:["Lifestyle"],fee:150000000,ot:70,cmp:3},
+];
+const CAMPS=[
+  {id:"c1",name:"Summer Skincare 2026",status:"Đang chạy",sd:"2026-05-01",ed:"2026-05-31",kols:5,budget:80000000,spent:42000000,tv:500000,av:287000,te:25000,ae:18400,color:"#7C3AED",owner:"Trần Hà Linh"},
+  {id:"c2",name:"Tech Launch Q2",status:"Lên kế hoạch",sd:"2026-06-01",ed:"2026-06-30",kols:3,budget:50000000,spent:0,tv:300000,av:0,te:15000,ae:0,color:"#0EA5E9",owner:"Nguyễn Minh Tuấn"},
+  {id:"c3",name:"Fitness Challenge May",status:"Hoàn thành",sd:"2026-04-01",ed:"2026-04-30",kols:4,budget:35000000,spent:33000000,tv:200000,av:245000,te:10000,ae:14200,color:"#10B981",owner:"Lê Thu Hà"},
+  {id:"c4",name:"Fashion Week Collab",status:"Tạm dừng",sd:"2026-05-15",ed:"2026-06-15",kols:6,budget:120000000,spent:25000000,tv:800000,av:120000,te:40000,ae:8200,color:"#F472B6",owner:"Phạm Khánh Linh"},
+];
+const BRIEFS=[
+  {id:"b1",name:"Brief TikTok Skincare - Hoa",camp:"Summer Skincare 2026",kol:"Nguyễn Thị Hoa",dl:"2026-05-20",status:"Chờ duyệt",rev:"Trần Hà Linh",ct:"TikTok Video"},
+  {id:"b2",name:"Brief YouTube Review - Minh",camp:"Tech Launch Q2",kol:"Trần Văn Minh",dl:"2026-06-05",status:"Nháp",rev:"Nguyễn Minh Tuấn",ct:"YouTube Review"},
+  {id:"b3",name:"Brief Reels Fashion - Anh",camp:"Fashion Week Collab",kol:"Lê Phương Anh",dl:"2026-05-22",status:"Đã gửi KOL",rev:"Phạm Khánh Linh",ct:"Instagram Reels"},
+  {id:"b4",name:"Brief Fitness - Long",camp:"Fitness Challenge May",kol:"Phạm Đức Long",dl:"2026-04-15",status:"Hoàn thành",rev:"Lê Thu Hà",ct:"TikTok Video"},
+];
+const PAYS=[
+  {id:"p1",code:"PAY-000123",kol:"Nguyễn Thị Hoa",camp:"Summer Skincare 2026",amt:15000000,type:"Tạm ứng",status:"Chờ duyệt",bank:"VCB",acc:"1234567890",date:"2026-05-10"},
+  {id:"p2",code:"PAY-000124",kol:"Lê Phương Anh",camp:"Fashion Week Collab",amt:35000000,type:"Tạm ứng",status:"Đã duyệt",bank:"TCB",acc:"9876543210",date:"2026-05-12"},
+  {id:"p3",code:"PAY-000120",kol:"Phạm Đức Long",camp:"Fitness Challenge May",amt:5000000,type:"Quyết toán",status:"Hoàn thành",bank:"MB",acc:"5555666677",date:"2026-04-28"},
+  {id:"p4",code:"PAY-000119",kol:"Vũ Thị Mai",camp:"Fitness Challenge May",amt:12000000,type:"Quyết toán",status:"Từ chối",bank:"BIDV",acc:"1111222233",date:"2026-04-25"},
+];
+const ROLES={super_admin:"Super Admin",marketing_manager:"Marketing Manager",brand_manager:"Brand Manager",kol_executive:"KOL Executive",agency_partner:"Agency Partner",finance:"Finance",viewer:"Viewer"};
+const ROLE_NAV={super_admin:["dashboard","kols","campaigns","briefs","payments","analytics","library","admin"],marketing_manager:["dashboard","kols","campaigns","briefs","payments","analytics","library"],brand_manager:["dashboard","kols","campaigns","briefs","analytics","library"],kol_executive:["dashboard","kols","campaigns","briefs","payments","analytics","library"],agency_partner:["dashboard","kols","campaigns","library"],finance:["dashboard","payments","analytics"],viewer:["dashboard","campaigns","analytics"]};
+
+// ─── HELPERS ────────────────────────────────────────────────────────────────
+const fmt=n=>n>=1000000?(n/1000000).toFixed(1)+"M":n>=1000?(n/1000).toFixed(0)+"K":""+n;
+const vnd=n=>new Intl.NumberFormat("vi-VN").format(n)+"đ";
+const pct=(a,b)=>b>0?Math.round(a/b*100):0;
+const TIER_C={Nano:"#94A3B8",Micro:"#3B82F6",Macro:"#7C3AED",Mega:"#EC4899",Celebrity:"#F59E0B"};
+const STATUS_C={"Đang hợp tác":"#10B981","Đã hợp tác":"#6B7280","Tiềm năng":"#3B82F6","Blacklist":"#EF4444","Đang chạy":"#10B981","Lên kế hoạch":"#3B82F6","Hoàn thành":"#6B7280","Tạm dừng":"#F59E0B","Chờ duyệt":"#F59E0B","Đã duyệt":"#10B981","Từ chối":"#EF4444","Đang xử lý":"#0EA5E9","Nháp":"#94A3B8","Đã gửi KOL":"#3B82F6","Đã xác nhận":"#0EA5E9"};
+
+function badge(label,color,bg){return`<span style="background:${bg||color+"22"};color:${color};font-size:11px;font-weight:600;padding:2px 10px;border-radius:999px;white-space:nowrap">${label}</span>`}
+function tierBadge(t){return badge(t,TIER_C[t]||"#6B7280")}
+function statusBadge(s){return badge(s,STATUS_C[s]||"#6B7280")}
+function avatar(init,sz=36,c="#7C3AED"){return`<div style="width:${sz}px;height:${sz}px;border-radius:50%;background:${c}22;color:${c};font-weight:700;font-size:${Math.round(sz*.38)}px;display:flex;align-items:center;justify-content:center;flex-shrink:0">${init}</div>`}
+function card(html,style=""){return`<div style="background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);padding:20px 24px;${style}">${html}</div>`}
+function btn(label,variant="primary",id="",sz="md",icon=""){
+  const styles={primary:"background:#7C3AED;color:#fff;border:none",secondary:"background:#0EA5E9;color:#fff;border:none",outline:"background:transparent;color:#7C3AED;border:1.5px solid #7C3AED",ghost:"background:#fff;color:#6B7280;border:1px solid #E5E7EB",danger:"background:#EF4444;color:#fff;border:none",success:"background:#10B981;color:#fff;border:none"};
+  const pad=sz==="sm"?"6px 12px":"9px 18px";const fs=sz==="sm"?"12px":"13px";
+  return`<button data-id="${id}" style="${styles[variant]||styles.primary};border-radius:8px;font-weight:600;font-size:${fs};padding:${pad};display:inline-flex;align-items:center;gap:6px;cursor:pointer" onclick="handleBtn('${id}')">${icon}${label}</button>`
+}
+function progressBar(val,max,color="#7C3AED",h=6){
+  const p=Math.min(100,pct(val,max));const c=p>=100?"#10B981":p>=70?color:p>=40?"#F59E0B":"#EF4444";
+  return`<div style="background:#F3F4F6;border-radius:999px;height:${h}px;overflow:hidden"><div style="width:${p}%;height:100%;background:${c};border-radius:999px;transition:width .4s"></div></div>`
+}
+function kpiCard(title,value,sub,icon,color){
+  return`<div style="background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);padding:18px 20px;flex:1;min-width:160px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div>
+        <div style="color:#6B7280;font-size:13px;margin-bottom:6px">${title}</div>
+        <div style="font-size:28px;font-weight:800;color:#111827">${value}</div>
+        ${sub?`<div style="color:#6B7280;font-size:12px;margin-top:4px">${sub}</div>`:""}
+      </div>
+      <div style="background:${color}18;border-radius:10px;padding:10px;font-size:22px">${icon}</div>
+    </div>
+  </div>`
+}
+
+// ─── SVG CHARTS ────────────────────────────────────────────────────────────
+function barChart(data,w=500,h=180){
+  if(!data.length)return"";
+  const max=Math.max(...data.map(d=>Math.max(d.v1||0,d.v2||0)));
+  const bw=Math.floor((w-60)/data.length)-8;const pad=60;
+  let bars="",labels="",ylines="";
+  for(let i=0;i<=4;i++){const y=pad+((h-pad)*(4-i)/4);const v=Math.round(max*i/4);ylines+=`<line x1="40" y1="${y}" x2="${w}" y2="${y}" stroke="#F3F4F6" stroke-width="1"/>`;ylines+=`<text x="36" y="${y+4}" font-size="9" fill="#9CA3AF" text-anchor="end">${fmt(v)}</text>`}
+  data.forEach((d,i)=>{
+    const x=50+i*(bw+8)+(d.v2!==undefined?0:0);
+    const bh1=d.v1?((d.v1/max)*(h-pad)):0;const bh2=d.v2?((d.v2/max)*(h-pad)):0;
+    const w1=d.v2!==undefined?bw/2-1:bw;const w2=bw/2-1;
+    if(d.v2!==undefined){
+      bars+=`<rect x="${x}" y="${h-bh1}" width="${w1}" height="${bh1}" fill="#7C3AED" rx="3"/>`;
+      bars+=`<rect x="${x+w1+2}" y="${h-bh2}" width="${w2}" height="${bh2}" fill="#0EA5E9" rx="3"/>`;
+    }else{
+      bars+=`<rect x="${x}" y="${h-bh1}" width="${w1}" height="${bh1}" fill="${d.color||'#7C3AED'}" rx="3"/>`;
+    }
+    labels+=`<text x="${x+bw/2}" y="${h+12}" font-size="10" fill="#6B7280" text-anchor="middle">${d.label}</text>`;
+  });
+  return`<svg width="100%" viewBox="0 0 ${w} ${h+20}" style="overflow:visible">${ylines}${bars}${labels}</svg>`
+}
+function lineChart(data,w=500,h=160){
+  if(!data.length)return"";
+  const max=Math.max(...data.map(d=>d.v));
+  const pts=data.map((d,i)=>{const x=40+i*(w-50)/(data.length-1);const y=10+((max-d.v)/max)*(h-20);return`${x},${y}`});
+  const area=`M${pts[0]} `+pts.slice(1).map(p=>`L${p}`).join(" ")+` L${pts[pts.length-1].split(",")[0]},${h} L40,${h} Z`;
+  const line=`M${pts[0]} `+pts.slice(1).map(p=>`L${p}`).join(" ");
+  const dots=pts.map(p=>`<circle cx="${p.split(",")[0]}" cy="${p.split(",")[1]}" r="4" fill="#7C3AED" stroke="#fff" stroke-width="2"/>`).join("");
+  const labels=data.map((d,i)=>{const x=40+i*(w-50)/(data.length-1);return`<text x="${x}" y="${h+14}" font-size="10" fill="#6B7280" text-anchor="middle">${d.label}</text>`}).join("");
+  return`<svg width="100%" viewBox="0 0 ${w} ${h+20}" style="overflow:visible"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7C3AED" stop-opacity=".18"/><stop offset="100%" stop-color="#7C3AED" stop-opacity="0"/></linearGradient></defs><path d="${area}" fill="url(#ag)"/><path d="${line}" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linejoin="round"/>${dots}${labels}</svg>`
+}
+function pieChart(data,r=80){
+  let total=data.reduce((s,d)=>s+d.v,0);let start=0;const cx=r+10,cy=r+10;
+  const slices=data.map((d,i)=>{
+    const angle=d.v/total*2*Math.PI;const lx=cx+Math.cos(start+angle/2)*(r*1.2);const ly=cy+Math.sin(start+angle/2)*(r*1.2);
+    const x1=cx+r*Math.cos(start),y1=cy+r*Math.sin(start);start+=angle;const x2=cx+r*Math.cos(start),y2=cy+r*Math.sin(start);
+    const large=angle>Math.PI?1:0;const colors=["#7C3AED","#0EA5E9","#10B981","#F59E0B","#F472B6","#EF4444"];
+    return`<path d="M${cx},${cy} L${x1},${y1} A${r},${r} 0 ${large},1 ${x2},${y2} Z" fill="${colors[i%colors.length]}" stroke="#fff" stroke-width="2"/><text x="${lx}" y="${ly}" font-size="9" fill="#374151" text-anchor="middle">${d.label}</text>`;
+  });
+  return`<svg width="${r*2+60}" height="${r*2+20}">${slices.join("")}</svg>`
+}
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let state={user:null,page:"dashboard",sidebarCollapsed:false,subview:null,modal:null,notifications:false};
+function setState(upd){Object.assign(state,typeof upd==="function"?upd(state):upd);render()}
+
+// ─── AUTH ────────────────────────────────────────────────────────────────────
+function renderLogin(){
+  return`<div style="min-height:100vh;background:linear-gradient(135deg,#7C3AED11 0%,#0EA5E911 100%);display:flex;align-items:center;justify-content:center">
+    <div style="width:420px;background:#fff;border-radius:20px;box-shadow:0 8px 40px rgba(124,58,237,.12);padding:40px 36px">
+      <div style="text-align:center;margin-bottom:32px">
+        <div style="display:inline-flex;align-items:center;gap:10px;margin-bottom:8px">
+          <div style="background:#7C3AED;border-radius:10px;padding:6px 12px;color:#fff;font-weight:800;font-size:18px">KOL</div>
+          <span style="font-weight:800;font-size:22px;color:#111827">Hub</span>
+        </div>
+        <p style="color:#6B7280;font-size:14px">Influencer & KOL Management Platform</p>
+      </div>
+      <div style="margin-bottom:14px">
+        <label style="font-size:13px;font-weight:600;display:block;margin-bottom:6px">Email</label>
+        <input id="li-email" value="admin@kolhub.com" style="width:100%;padding:10px 14px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:14px"/>
+      </div>
+      <div style="margin-bottom:14px">
+        <label style="font-size:13px;font-weight:600;display:block;margin-bottom:6px">Mật khẩu</label>
+        <input id="li-pass" type="password" value="Admin@123" style="width:100%;padding:10px 14px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:14px"/>
+      </div>
+      <div style="margin-bottom:20px">
+        <label style="font-size:13px;font-weight:600;display:block;margin-bottom:6px">Đăng nhập với vai trò (Demo)</label>
+        <select id="li-role" style="width:100%;padding:10px 14px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:14px;background:#fff">
+          ${Object.entries(ROLES).map(([v,l])=>`<option value="${v}">${l}</option>`).join("")}
+        </select>
+      </div>
+      <button onclick="doLogin()" style="width:100%;padding:12px;background:#7C3AED;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:15px;cursor:pointer">Đăng nhập</button>
+      <p style="text-align:center;margin-top:14px;color:#7C3AED;font-size:13px;cursor:pointer">Quên mật khẩu?</p>
+      <div style="margin-top:16px;padding:12px 14px;background:#F8FAFC;border-radius:8px;font-size:12px;color:#6B7280">
+        <strong>Demo:</strong> admin@kolhub.com / Admin@123<br>Chọn vai trò để xem phân quyền khác nhau
+      </div>
+    </div>
+  </div>`;
+}
+function doLogin(){
+  const role=document.getElementById("li-role").value;
+  const name=ROLES[role];
+  setState({user:{email:document.getElementById("li-email").value,role,name},page:"dashboard"});
+}
+
+// ─── SIDEBAR ────────────────────────────────────────────────────────────────
+const NAV=[
+  {id:"dashboard",icon:"⊞",label:"Dashboard"},
+  {id:"kols",icon:"👥",label:"KOL Database"},
+  {id:"campaigns",icon:"📣",label:"Campaigns"},
+  {id:"briefs",icon:"📋",label:"Briefing & Duyệt"},
+  {id:"payments",icon:"💳",label:"Thanh toán"},
+  {id:"analytics",icon:"📊",label:"Analytics"},
+  {id:"library",icon:"📁",label:"Thư viện"},
+  {id:"admin",icon:"⚙️",label:"Admin Panel"},
+];
+function renderSidebar(){
+  const allowed=ROLE_NAV[state.user.role]||[];
+  const col=state.sidebarCollapsed;
+  const items=NAV.filter(n=>allowed.includes(n.id)).map(n=>{
+    const active=state.page===n.id;
+    return`<button onclick="setState({page:'${n.id}',subview:null})" style="width:100%;display:flex;align-items:center;gap:10px;padding:${col?"10px 0":"10px 12px"};border-radius:8px;border:none;cursor:pointer;justify-content:${col?"center":"flex-start"};margin-bottom:2px;background:${active?"#7C3AED":"transparent"};color:${active?"#fff":"#6B7280"};font-weight:${active?"600":"400"};font-size:14px;transition:background .15s" title="${col?n.label:""}">
+      <span style="font-size:16px;flex-shrink:0">${n.icon}</span>${col?"":n.label}
+    </button>`;
+  }).join("");
+  return`<div style="width:${col?72:240}px;min-width:${col?72:240}px;background:#fff;border-right:1px solid #E5E7EB;height:100vh;display:flex;flex-direction:column;transition:width .2s;overflow:hidden;flex-shrink:0">
+    <div style="padding:${col?"16px 0":"20px"};border-bottom:1px solid #F3F4F6;display:flex;align-items:center;gap:10px;justify-content:${col?"center":"flex-start"}">
+      <div style="background:#7C3AED;border-radius:8px;padding:5px 10px;color:#fff;font-weight:800;font-size:15px;flex-shrink:0">KOL</div>
+      ${col?"":"<span style='font-weight:800;font-size:16px;color:#111827'>Hub</span>"}
+    </div>
+    <nav style="flex:1;padding:12px 10px;overflow-y:auto">${items}</nav>
+    <div style="padding:12px 10px;border-top:1px solid #F3F4F6">
+      ${col?"":"<div style='padding:6px 12px;margin-bottom:4px'><div style='font-size:13px;font-weight:600;color:#111827'>" + state.user.name + "</div><div style='font-size:11px;color:#7C3AED'>" + state.user.email + "</div></div>"}
+      <button onclick="setState({user:null,page:'dashboard'})" style="width:100%;display:flex;align-items:center;gap:8px;padding:${col?"10px 0":"8px 12px"};border-radius:8px;border:none;cursor:pointer;justify-content:${col?"center":"flex-start"};color:#EF4444;background:transparent;font-size:14px">
+        🚪${col?"":"Đăng xuất"}
+      </button>
+    </div>
+  </div>`;
+}
+
+// ─── TOPBAR ─────────────────────────────────────────────────────────────────
+function renderTopbar(title){
+  const notifPanel=state.notifications?`<div style="position:absolute;top:50px;right:0;width:340px;background:#fff;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.15);z-index:999;border:1px solid #E5E7EB">
+    <div style="padding:14px 16px;border-bottom:1px solid #F3F4F6;display:flex;justify-content:space-between;align-items:center"><span style="font-weight:700;font-size:15px">Thông báo</span><span style="font-size:12px;color:#7C3AED;cursor:pointer" onclick="setState({notifications:false})">Đã đọc</span></div>
+    ${[["📋","Hoa vừa nộp content Brief TikTok","5 phút trước",true],["⏰","Deadline Lê Phương Anh sắp đến (24h)","1 giờ trước",true],["✅","PAY-000124 đã duyệt — 35,000,000đ","2 giờ trước",true],["📣","Fashion Week Collab đã tạm dừng","Hôm qua",false]].map(([ic,txt,t,u])=>`<div style="padding:12px 16px;border-bottom:1px solid #F8FAFC;background:${u?"#FAFBFF":"#fff"};display:flex;gap:10px;align-items:flex-start"><span style="font-size:18px">${ic}</span><div style="flex:1"><div style="font-size:13px;color:#374151">${txt}</div><div style="font-size:11px;color:#9CA3AF;margin-top:3px">${t}</div></div>${u?'<div style="width:8px;height:8px;border-radius:50%;background:#7C3AED;flex-shrink:0;margin-top:4px"></div>':""}</div>`).join("")}
+  </div>`:"";
+  return`<div style="height:60px;background:#fff;border-bottom:1px solid #E5E7EB;display:flex;align-items:center;padding:0 24px;gap:16px;flex-shrink:0">
+    <button onclick="setState({sidebarCollapsed:!state.sidebarCollapsed})" style="background:none;border:none;font-size:18px;cursor:pointer;color:#6B7280;padding:4px">☰</button>
+    <h1 style="font-size:18px;font-weight:700;color:#111827;margin:0;flex:1">${title}</h1>
+    <div style="display:flex;align-items:center;gap:8px;background:#F8FAFC;border-radius:8px;padding:7px 14px;color:#9CA3AF;font-size:13px;width:220px;border:1px solid #E5E7EB">🔍 Tìm kiếm... (Ctrl+K)</div>
+    <div style="position:relative">
+      <button onclick="setState({notifications:!state.notifications})" style="background:none;border:none;font-size:20px;cursor:pointer;padding:6px;border-radius:8px;position:relative">
+        🔔<span style="position:absolute;top:2px;right:2px;background:#EF4444;color:#fff;font-size:9px;font-weight:700;border-radius:999px;width:14px;height:14px;display:flex;align-items:center;justify-content:center">3</span>
+      </button>
+      ${notifPanel}
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;background:#F8FAFC">
+      <div style="width:28px;height:28px;border-radius:50%;background:#7C3AED22;color:#7C3AED;font-weight:700;font-size:11px;display:flex;align-items:center;justify-content:center">${state.user.name.slice(0,2).toUpperCase()}</div>
+      <div><div style="font-size:12px;font-weight:700;color:#111827">${state.user.name}</div><div style="font-size:10px;color:#7C3AED">${state.user.role.replace(/_/g," ")}</div></div>
+    </div>
+  </div>`;
+}
+
+
+// ─── DASHBOARD ────────────────────────────────────────────────────────────────
+function renderDashboard(){
+  const monthData=[
+    {label:"T1",v1:120000,v2:6200},{label:"T2",v1:185000,v2:9400},{label:"T3",v1:143000,v2:7100},
+    {label:"T4",v1:210000,v2:10800},{label:"T5",v1:287000,v2:14200}
+  ];
+  const topKols=KOLS.slice().sort((a,b)=>b.er-a.er).slice(0,3);
+  const activeCamps=CAMPS.filter(c=>c.status==="Đang chạy");
+  return`<div style="padding:24px;overflow-y:auto;flex:1">
+    <div style="display:flex;gap:14px;margin-bottom:22px;flex-wrap:wrap">
+      ${kpiCard("KOL đang hợp tác","18","tháng 5/2026","👥","#7C3AED")}
+      ${kpiCard("Campaign đang chạy","2","1 sắp kết thúc","📣","#0EA5E9")}
+      ${kpiCard("Content chờ duyệt","5","3 sắp deadline","📋","#F59E0B")}
+      ${kpiCard("Thanh toán chờ","2","tổng 50M VND","💳","#10B981")}
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px">
+      ${card(`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><h3 style="margin:0;font-size:15px;font-weight:700">📈 Views & Engagement (5 tháng)</h3><div style="display:flex;gap:14px;font-size:11px"><span style="color:#7C3AED">■ Views</span><span style="color:#0EA5E9">■ Engagement</span></div></div>${barChart(monthData,480,170)}`)}
+      ${card(`<h3 style="margin:0 0 14px;font-size:15px;font-weight:700">✅ To-do hôm nay</h3>
+        ${[["high","📋","3 content chờ duyệt — Hoa","Hôm nay"],["medium","⏰","Brief chưa xác nhận — Anh","22/05"],["high","🚨","2 deliverable quá hạn","Quá hạn"],["low","💰","PAY-000123 chờ Finance","10/05"]].map(([p,ic,txt,dl])=>`<div style="display:flex;gap:8px;padding:8px 10px;background:#F8FAFC;border-radius:8px;border-left:3px solid ${p==="high"?"#EF4444":p==="medium"?"#F59E0B":"#6B7280"};margin-bottom:8px"><span>${ic}</span><div><div style="font-size:13px;color:#111827;font-weight:500">${txt}</div><div style="font-size:11px;color:${dl==="Quá hạn"?"#EF4444":"#6B7280"};margin-top:2px">⏰ ${dl}</div></div></div>`).join("")}`)}
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      ${card(`<h3 style="margin:0 0 14px;font-size:15px;font-weight:700">🚀 Campaign đang chạy</h3>
+        ${activeCamps.map(c=>`<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div style="display:flex;align-items:center;gap:8px"><div style="width:10px;height:10px;border-radius:2px;background:${c.color}"></div><span style="font-size:14px;font-weight:600">${c.name}</span></div>${statusBadge(c.status)}</div><div style="font-size:12px;color:#6B7280;margin-bottom:6px">${c.kols} KOL · ${vnd(c.spent)} / ${vnd(c.budget)}</div>${progressBar(c.av,c.tv)}<div style="font-size:11px;color:#6B7280;margin-top:3px">Views: ${fmt(c.av)} / ${fmt(c.tv)} (${pct(c.av,c.tv)}%)</div></div>`).join("")}`)}
+      ${card(`<h3 style="margin:0 0 14px;font-size:15px;font-weight:700">🏆 Top KOL tháng này</h3>
+        ${topKols.map((k,i)=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:${i<2?"1px solid #F3F4F6":"none"}"><div style="width:24px;height:24px;border-radius:50%;background:${["#FBBF24","#9CA3AF","#CD7C32"][i]};color:#fff;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center">${i+1}</div>${avatar(k.av,36)}<div style="flex:1"><div style="font-size:13px;font-weight:600">${k.nick}</div><div style="font-size:11px;color:#6B7280">${fmt(k.followers)} · ${k.ch}</div></div><div style="text-align:right"><div style="font-size:15px;font-weight:700;color:#7C3AED">${k.er}%</div><div style="font-size:10px;color:#6B7280">ER%</div></div></div>`).join("")}`)}
+    </div>
+  </div>`;
+}
+
+// ─── KOL DATABASE ────────────────────────────────────────────────────────────
+function renderKolDetail(kol){
+  const tab=state.subview?.tab||0;
+  const tabs=["📝 Thông tin","📅 Lịch sử","🎬 Portfolio","📄 Tài liệu","💬 Ghi chú"];
+  const canAdd=["super_admin","marketing_manager","kol_executive"].includes(state.user.role);
+  const showFinance=["super_admin","finance"].includes(state.user.role);
+  return`<div style="padding:24px;flex:1;overflow-y:auto">
+    <button onclick="setState({subview:null})" style="background:none;border:none;color:#7C3AED;cursor:pointer;font-size:14px;margin-bottom:16px;display:flex;align-items:center;gap:4px">← Quay lại danh sách</button>
+    ${card(`<div style="display:flex;gap:20px;align-items:flex-start">
+      <div style="width:72px;height:72px;border-radius:50%;background:#7C3AED22;color:#7C3AED;font-weight:800;font-size:26px;display:flex;align-items:center;justify-content:center;flex-shrink:0">${kol.av}</div>
+      <div style="flex:1"><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><h2 style="margin:0;font-size:20px;font-weight:800">${kol.name}</h2>${tierBadge(kol.tier)}${statusBadge(kol.status)}</div>
+        <div style="color:#6B7280;font-size:13px;margin-bottom:12px">@${kol.nick} · ${kol.ch}</div>
+        <div style="display:flex;gap:28px">${[["Followers",fmt(kol.followers)],["Avg ER%",kol.er+"%"],["Avg Views",fmt(kol.views)],["Campaigns",kol.cmp],["On-time",kol.ot+"%"]].map(([l,v])=>`<div style="text-align:center"><div style="font-size:18px;font-weight:700;color:#7C3AED">${v}</div><div style="font-size:11px;color:#6B7280">${l}</div></div>`).join("")}</div>
+      </div>
+      <div style="display:flex;gap:8px">${canAdd?`<button onclick="" style="padding:7px 14px;background:transparent;color:#7C3AED;border:1.5px solid #7C3AED;border-radius:8px;font-weight:600;font-size:13px">✏️ Sửa</button><button style="padding:7px 14px;background:#7C3AED;color:#fff;border:none;border-radius:8px;font-weight:600;font-size:13px">+ Thêm vào Campaign</button>`:""}</div>
+    </div>`, "margin-bottom:16px")}
+    <div style="display:flex;gap:0;border-bottom:2px solid #E5E7EB;margin-bottom:20px">
+      ${tabs.map((t,i)=>`<button onclick="setState({subview:{id:state.subview.id,tab:${i}}})" style="padding:10px 18px;border:none;background:none;cursor:pointer;font-weight:${tab===i?700:400};color:${tab===i?"#7C3AED":"#6B7280"};border-bottom:${tab===i?"2px solid #7C3AED":"2px solid transparent"};margin-bottom:-2px;font-size:14px">${t}</button>`).join("")}
+    </div>
+    ${tab===0?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      ${card(`<h4 style="margin:0 0 14px;color:#111827">Thông tin cá nhân</h4>
+        ${[["Họ tên",kol.name],["Nickname","@"+kol.nick],["SĐT","0912 345 678"],["Email","kol@gmail.com"],["Zalo","0912345678"],["Địa chỉ","Hà Nội, Việt Nam"]].map(([l,v])=>`<div style="display:flex;padding:8px 0;border-bottom:1px solid #F3F4F6;font-size:13px"><span style="color:#6B7280;width:120px;flex-shrink:0">${l}</span><span style="font-weight:500;color:#111827">${v}</span></div>`).join("")}`)}
+      ${card(`<h4 style="margin:0 0 14px">Kênh & Fee</h4>
+        ${[[kol.ch,`${fmt(kol.followers)} followers | ${kol.er}% ER | ${fmt(kol.views)} views`]].map(([ch,v])=>`<div style="padding:10px 0;border-bottom:1px solid #F3F4F6"><div style="font-weight:600;font-size:13px">${ch}</div><div style="font-size:12px;color:#6B7280">${v}</div></div>`).join("")}
+        <h5 style="margin:14px 0 8px;color:#374151">Bảng giá dịch vụ</h5>
+        ${[["Video 60s",vnd(kol.fee)],["Video 30s",vnd(Math.round(kol.fee*.75))],["Reels",vnd(Math.round(kol.fee*.6))],["Story",vnd(Math.round(kol.fee*.2))]].map(([t,p])=>`<div style="display:flex;justify-content:space-between;padding:6px 0;font-size:13px"><span style="color:#6B7280">${t}</span><span style="font-weight:600">${p}</span></div>`).join("")}
+        ${showFinance?`<div style="margin-top:12px;padding:10px;background:#FEF2F2;border-radius:8px;font-size:12px"><div style="font-weight:700;color:#EF4444;margin-bottom:6px">🔐 Thông tin tài chính (Finance only)</div><div style="color:#374151">CCCD: 038090123456 | STK: ${kol.id.replace("k","101000")} — VCB</div></div>`:""}`)}
+    </div>`:""}
+    ${tab===1?card(`<h4 style="margin:0 0 14px">Lịch sử hợp tác</h4>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+        ${[["Tổng campaign",kol.cmp],["Tổng content",kol.cmp*2],["Avg ER%",kol.er+"%"],["On-time rate",kol.ot+"%"]].map(([l,v])=>`<div style="background:#F8FAFC;border-radius:8px;padding:12px"><div style="font-size:22px;font-weight:800;color:#7C3AED">${v}</div><div style="font-size:12px;color:#6B7280">${l}</div></div>`).join("")}
+      </div>
+      <div style="margin-bottom:8px;font-weight:600;font-size:14px;color:#374151">Xu hướng Views</div>
+      ${lineChart([{label:"T2",v:145000},{label:"T3",v:162000},{label:"T4",v:kol.views},{label:"T5",v:Math.round(kol.views*1.1)}],480,140)}
+      <div style="margin-top:16px">${CAMPS.slice(0,3).map(c=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#F8FAFC;border-radius:8px;margin-bottom:6px"><div><div style="font-weight:600;font-size:13px">${c.name}</div><div style="font-size:11px;color:#6B7280">${c.sd} → ${c.ed}</div></div>${statusBadge(c.status)}</div>`).join("")}</div>`):""}
+    ${tab===2?`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+      ${[1,2,3,4,5,6].map(i=>`<div style="background:#F8FAFC;border-radius:10px;overflow:hidden"><div style="height:140px;background:linear-gradient(135deg,#7C3AED22,#0EA5E922);display:flex;align-items:center;justify-content:center;font-size:36px">🎬</div><div style="padding:10px 12px"><div style="font-size:13px;font-weight:600">Content #${i} — ${kol.ch}</div><div style="font-size:11px;color:#6B7280">${fmt(40000+i*15000)} views · ${(4+i*.3).toFixed(1)}% ER</div></div></div>`).join("")}
+    </div>`:""}
+    ${tab===3?card(`<div style="display:flex;justify-content:space-between;margin-bottom:16px"><h4 style="margin:0">Tài liệu & Hợp đồng</h4><button style="padding:6px 12px;background:transparent;color:#7C3AED;border:1.5px solid #7C3AED;border-radius:8px;font-size:12px;font-weight:600">⬆ Upload</button></div>
+      ${[["Hợp đồng_KOL_2026.pdf","PDF","2026-03-01"],["NDA_Template.pdf","PDF","2026-02-15"],["Invoice_Q1.pdf","PDF","2026-04-30"]].map(([n,t,d])=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #F3F4F6"><div style="display:flex;gap:10px;align-items:center"><span style="background:#EFF6FF;color:#3B82F6;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px">${t}</span><div><div style="font-size:13px;font-weight:500">${n}</div><div style="font-size:11px;color:#6B7280">${d}</div></div></div><button style="padding:5px 10px;background:#fff;border:1px solid #E5E7EB;border-radius:6px;font-size:12px;cursor:pointer">⬇ Tải về</button></div>`).join("")}`):""}
+    ${tab===4?card(`<h4 style="margin:0 0 14px">Ghi chú nội bộ</h4>
+      <div style="margin-bottom:16px"><textarea style="width:100%;border:1px solid #E5E7EB;border-radius:8px;padding:10px;font-size:13px;resize:none;outline:none" rows="3" placeholder="Thêm ghi chú... @mention đồng nghiệp"></textarea><div style="display:flex;justify-content:flex-end;margin-top:8px"><button style="padding:7px 14px;background:#7C3AED;color:#fff;border:none;border-radius:8px;font-weight:600;font-size:13px">Lưu</button></div></div>
+      ${[["Trần Hà Linh","15:30 · 10/05/2026","KOL rất chuyên nghiệp, on-time. Ưu tiên booking Q3 2026."],["Nguyễn Minh Tuấn","10:15 · 05/04/2026","Content chất. Cần duyệt caption kỹ, hay nhầm hashtag."]].map(([a,t,n])=>`<div style="padding:12px 0;border-bottom:1px solid #F3F4F6"><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">${avatar(a.slice(0,2),26)}<span style="font-weight:600;font-size:13px">${a}</span><span style="font-size:11px;color:#9CA3AF">${t}</span></div><div style="font-size:13px;color:#374151;padding-left:34px">${n}</div></div>`).join("")}`):""}
+  </div>`;
+}
+
+function renderKolDatabase(){
+  const canAdd=["super_admin","marketing_manager","kol_executive"].includes(state.user.role);
+  const search=state.subview?.search||"";const tierF=state.subview?.tier||"Tất cả";
+  const filtered=KOLS.filter(k=>(k.name.toLowerCase().includes(search.toLowerCase())||k.nick.toLowerCase().includes(search.toLowerCase()))&&(tierF==="Tất cả"||k.tier===tierF));
+  const vm=state.subview?.vm||"table";
+  const showFinance=["super_admin","finance"].includes(state.user.role);
+  return`<div style="padding:24px;flex:1;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:12px;flex-wrap:wrap">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #E5E7EB;border-radius:8px;padding:7px 12px;width:240px">
+          🔍<input value="${search}" onchange="setState({subview:{...state.subview,search:this.value}})" oninput="setState({subview:{...state.subview,search:this.value}})" placeholder="Tìm KOL..." style="border:none;outline:none;font-size:13px;flex:1;width:100%"/>
+        </div>
+        <select onchange="setState({subview:{...state.subview,tier:this.value}})" style="padding:7px 12px;border:1px solid #E5E7EB;border-radius:8px;font-size:13px;background:#fff">
+          ${["Tất cả","Nano","Micro","Macro","Mega","Celebrity"].map(t=>`<option${t===tierF?" selected":""}>${t}</option>`).join("")}
+        </select>
+        <select style="padding:7px 12px;border:1px solid #E5E7EB;border-radius:8px;font-size:13px;background:#fff"><option>Tất cả kênh</option><option>TikTok</option><option>Instagram</option><option>YouTube</option><option>Facebook</option></select>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button onclick="setState({subview:{...state.subview,vm:'grid'}})" style="background:${vm==="grid"?"#7C3AED":"#fff"};color:${vm==="grid"?"#fff":"#6B7280"};border:1px solid #E5E7EB;border-radius:6px;padding:6px 10px;font-size:14px;cursor:pointer">⊞</button>
+        <button onclick="setState({subview:{...state.subview,vm:'table'}})" style="background:${vm==="table"?"#7C3AED":"#fff"};color:${vm==="table"?"#fff":"#6B7280"};border:1px solid #E5E7EB;border-radius:6px;padding:6px 10px;font-size:14px;cursor:pointer">≡</button>
+        ${canAdd?`<button style="padding:7px 14px;background:#fff;border:1px solid #E5E7EB;border-radius:8px;font-size:13px;font-weight:600;color:#6B7280">⬆ Import CSV</button><button style="padding:7px 14px;background:#7C3AED;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600">+ Thêm KOL</button>`:""}
+      </div>
+    </div>
+    ${vm==="grid"?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px">
+      ${filtered.map(k=>`<div onclick="handleKolCard('${k.id}')" style="background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);padding:18px 20px;cursor:pointer;transition:box-shadow .2s" onmouseover="this.style.boxShadow='0 4px 16px rgba(124,58,237,.12)'" onmouseout="this.style.boxShadow='0 1px 4px rgba(0,0,0,.06)'">
+        <div style="display:flex;gap:12px;margin-bottom:12px;align-items:flex-start">
+          <div style="width:48px;height:48px;border-radius:50%;background:#7C3AED22;color:#7C3AED;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0">${k.av}</div>
+          <div><div style="font-weight:700;font-size:15px">${k.name}</div><div style="font-size:12px;color:#6B7280">@${k.nick}</div><div style="margin-top:4px">${tierBadge(k.tier)}</div></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:12px">
+          ${[["Followers",fmt(k.followers)],["ER%",k.er+"%"],["Views",fmt(k.views)]].map(([l,v])=>`<div style="text-align:center"><div style="font-weight:700;font-size:14px;color:#7C3AED">${v}</div><div style="font-size:10px;color:#6B7280">${l}</div></div>`).join("")}
+        </div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px">${k.cats.map(c=>`<span style="background:#F3F0FF;color:#7C3AED;font-size:10px;padding:2px 8px;border-radius:999px">${c}</span>`).join("")}</div>
+        ${statusBadge(k.status)}
+        <button onclick="event.stopPropagation();handleKolCard('${k.id}')" style="margin-top:10px;width:100%;padding:6px;background:#F3F0FF;color:#7C3AED;border:none;border-radius:6px;font-weight:600;font-size:13px;cursor:pointer">Xem hồ sơ →</button>
+      </div>`).join("")}
+    </div>`:`<div style="background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);overflow:hidden">
+      <table>
+        <thead><tr style="background:#F3F0FF">${["KOL","Kênh","Followers","ER%","Avg Views","Tier","Trạng thái","Fee","Action"].map(h=>`<th style="padding:10px 14px;font-size:12px;font-weight:700;color:#374151;text-align:left;white-space:nowrap">${h}</th>`).join("")}</tr></thead>
+        <tbody>
+          ${filtered.map((k,i)=>`<tr style="border-bottom:1px solid #F3F4F6;background:${i%2?"#FAFAFA":"#fff"}">
+            <td style="padding:12px 14px"><div style="display:flex;gap:8px;align-items:center">${avatar(k.av,30)}<div><div style="font-size:13px;font-weight:600">${k.name}</div><div style="font-size:11px;color:#6B7280">@${k.nick}</div></div></div></td>
+            <td style="padding:12px 14px;font-size:13px">${k.ch}</td>
+            <td style="padding:12px 14px;font-size:13px;font-weight:600">${fmt(k.followers)}</td>
+            <td style="padding:12px 14px"><span style="font-weight:700;color:${k.er>=5?"#10B981":k.er>=3?"#F59E0B":"#EF4444"}">${k.er}%</span></td>
+            <td style="padding:12px 14px;font-size:13px">${fmt(k.views)}</td>
+            <td style="padding:12px 14px">${tierBadge(k.tier)}</td>
+            <td style="padding:12px 14px">${statusBadge(k.status)}</td>
+            <td style="padding:12px 14px;font-size:13px">${showFinance?vnd(k.fee):"—"}</td>
+            <td style="padding:12px 14px"><button onclick="handleKolCard('${k.id}')" style="background:none;border:none;color:#7C3AED;cursor:pointer;font-size:13px;font-weight:600">Xem →</button></td>
+          </tr>`).join("")}
+        </tbody>
+      </table>
+      <div style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #F3F4F6"><span style="font-size:12px;color:#6B7280">Hiển thị ${filtered.length} / ${KOLS.length} KOL</span><div style="display:flex;gap:4px">${[1,2,3].map(p=>`<button style="width:30px;height:30px;border:1px solid ${p===1?"#7C3AED":"#E5E7EB"};border-radius:6px;background:${p===1?"#7C3AED":"#fff"};color:${p===1?"#fff":"#374151"};cursor:pointer;font-size:13px">${p}</button>`).join("")}</div></div>
+    </div>`}
+  </div>`;
+}
+
+// ─── CAMPAIGNS ────────────────────────────────────────────────────────────────
+function renderCampaignDetail(c){
+  const tab=state.subview?.ctab||0;
+  const tabs=["Overview","KOL Lineup","Content Tracker","Budget","Báo cáo"];
+  const deliverables=[
+    {kol:"Nguyễn Thị Hoa",type:"TikTok Video",dl:"2026-05-20",status:"Chờ duyệt",views:0,er:0},
+    {kol:"Lê Phương Anh",type:"Reels",dl:"2026-05-22",status:"Đã duyệt",views:95000,er:3.8},
+    {kol:"Vũ Thị Mai",type:"Facebook Post",dl:"2026-05-18",status:"Quá hạn",views:0,er:0},
+    {kol:"Phạm Đức Long",type:"TikTok Video",dl:"2026-05-25",status:"Chưa nộp",views:0,er:0},
+    {kol:"Trần Văn Minh",type:"YouTube Review",dl:"2026-05-28",status:"Đã đăng",views:45000,er:4.2},
+  ];
+  const SC={"Chưa nộp":"#94A3B8","Quá hạn":"#EF4444","Chờ duyệt":"#F59E0B","Cần chỉnh sửa":"#F97316","Đã duyệt":"#10B981","Đã đăng":"#0EA5E9","Đã báo cáo":"#6B7280"};
+  return`<div style="padding:24px;flex:1;overflow-y:auto">
+    <button onclick="setState({subview:null})" style="background:none;border:none;color:#7C3AED;cursor:pointer;font-size:14px;margin-bottom:16px">← Quay lại</button>
+    ${card(`<div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div style="display:flex;gap:14px;align-items:center"><div style="width:14px;height:52px;border-radius:4px;background:${c.color};flex-shrink:0"></div>
+      <div><h2 style="margin:0 0 4px;font-size:20px;font-weight:800">${c.name}</h2><div style="color:#6B7280;font-size:13px">${c.sd} → ${c.ed} · Owner: ${c.owner}</div><div style="margin-top:6px">${statusBadge(c.status)}</div></div></div>
+      <div style="display:flex;gap:8px"><button style="padding:7px 14px;background:transparent;color:#7C3AED;border:1.5px solid #7C3AED;border-radius:8px;font-size:13px;font-weight:600">✏️ Sửa</button><button style="padding:7px 14px;background:#7C3AED;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600">⬇ Export PDF</button></div>
+    </div>
+    <div style="display:flex;gap:24px;margin-top:16px;padding-top:14px;border-top:1px solid #F3F4F6;flex-wrap:wrap">
+      ${[["KOL",c.kols+" KOL"],["Budget",vnd(c.budget)],["Đã chi",vnd(c.spent)],["Views",fmt(c.av)+"/"+fmt(c.tv)],["Engagement",fmt(c.ae)+"/"+fmt(c.te)]].map(([l,v])=>`<div><div style="font-size:11px;color:#6B7280">${l}</div><div style="font-size:15px;font-weight:700;color:#111827">${v}</div></div>`).join("")}
+    </div>`, "margin-bottom:16px")}
+    <div style="display:flex;gap:0;border-bottom:2px solid #E5E7EB;margin-bottom:20px">
+      ${tabs.map((t,i)=>`<button onclick="setState({subview:{...state.subview,ctab:${i}}})" style="padding:10px 18px;border:none;background:none;cursor:pointer;font-weight:${tab===i?700:400};color:${tab===i?"#7C3AED":"#6B7280"};border-bottom:${tab===i?"2px solid #7C3AED":"2px solid transparent"};margin-bottom:-2px;font-size:14px">${t}</button>`).join("")}
+    </div>
+    ${tab===0?`<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:16px">
+      ${[["Views",c.av,c.tv],["Engagement",c.ae,c.te],["Reach",Math.round(c.av*1.8),Math.round(c.tv*1.6)]].map(([n,a,t2])=>`${card(`<div style="font-size:12px;color:#6B7280;margin-bottom:6px">Target ${n}</div><div style="font-size:26px;font-weight:800;color:#111827">${fmt(a)}</div><div style="font-size:11px;color:#6B7280;margin-bottom:8px">/ ${fmt(t2)}</div>${progressBar(a,t2)}<div style="font-size:12px;margin-top:4px;color:${pct(a,t2)>=80?"#10B981":"#F59E0B"}">${pct(a,t2)}% đạt</div>`)}`).join("")}
+      </div>${card(`<h4 style="margin:0 0 14px">Gantt Chart — Lịch KOL</h4>${KOLS.slice(0,4).map((k,i)=>`<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><div style="width:120px;font-size:12px;color:#374151;font-weight:500">${k.nick}</div><div style="flex:1;background:#F3F4F6;border-radius:4px;height:20px;position:relative"><div style="position:absolute;left:${i*8}%;width:${38+i*6}%;height:100%;background:${["#7C3AED","#0EA5E9","#10B981","#F59E0B"][i]};border-radius:4px;display:flex;align-items:center;padding:0 6px"><span style="font-size:10px;color:#fff;font-weight:600">${k.ch}</span></div></div></div>`).join("")}`)}`:""}
+    ${tab===1?`<div style="background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);overflow:hidden">
+      <table><thead><tr style="background:#F3F0FF">${["KOL","Content","Fee","Deadline","Ngày đăng","Status","Phụ trách"].map(h=>`<th style="padding:10px 14px;font-size:12px;font-weight:700;color:#374151;text-align:left">${h}</th>`).join("")}</tr></thead><tbody>
+      ${KOLS.slice(0,5).map((k,i)=>`<tr style="border-bottom:1px solid #F3F4F6"><td style="padding:12px 14px"><div style="display:flex;gap:8px;align-items:center">${avatar(k.av,28)}<span style="font-size:13px;font-weight:600">${k.name}</span></div></td><td style="padding:12px 14px;font-size:13px">TikTok Video</td><td style="padding:12px 14px;font-size:13px;font-weight:600;color:#7C3AED">${vnd(k.fee)}</td><td style="padding:12px 14px;font-size:13px">2026-05-${20+i}</td><td style="padding:12px 14px;font-size:13px">2026-05-${22+i}</td><td style="padding:12px 14px">${statusBadge(i===0?"Chờ xác nhận":i===1?"Đã xác nhận":"Đang thực hiện")}</td><td style="padding:12px 14px;font-size:12px;color:#6B7280">KOL Exec ${i+1}</td></tr>`).join("")}
+      </tbody></table></div>`:""}
+    ${tab===2?`<div style="background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);overflow:hidden">
+      <div style="padding:14px 16px;border-bottom:1px solid #F3F4F6;display:flex;justify-content:space-between;align-items:center"><h4 style="margin:0">Content Tracker</h4><button style="padding:6px 12px;background:#7C3AED;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:600">+ Thêm</button></div>
+      <table><thead><tr style="background:#F3F0FF">${["KOL","Loại","Deadline","Trạng thái","Views","ER%","Action"].map(h=>`<th style="padding:10px 14px;font-size:12px;font-weight:700;text-align:left">${h}</th>`).join("")}</tr></thead><tbody>
+      ${deliverables.map((d,i)=>`<tr style="border-bottom:1px solid #F3F4F6;background:${i%2?"#FAFAFA":"#fff"}"><td style="padding:12px 14px;font-size:13px;font-weight:600">${d.kol}</td><td style="padding:12px 14px;font-size:13px">${d.type}</td><td style="padding:12px 14px;font-size:13px;color:${d.status==="Quá hạn"?"#EF4444":"#374151"}">${d.dl}</td><td style="padding:12px 14px"><span style="background:${(SC[d.status]||"#6B7280")}22;color:${SC[d.status]||"#6B7280"};font-size:11px;font-weight:600;padding:2px 10px;border-radius:999px">${d.status}</span></td><td style="padding:12px 14px;font-size:13px">${d.views>0?fmt(d.views):"—"}</td><td style="padding:12px 14px;font-size:13px;font-weight:700;color:${d.er>0?d.er>=5?"#10B981":"#F59E0B":"#9CA3AF"}">${d.er>0?d.er+"%":"—"}</td><td style="padding:12px 14px">${d.status==="Chờ duyệt"?`<div style="display:flex;gap:4px"><button style="padding:4px 10px;background:#10B981;color:#fff;border:none;border-radius:6px;font-size:12px;cursor:pointer">✓ Duyệt</button><button style="padding:4px 10px;background:#fff;border:1px solid #E5E7EB;border-radius:6px;font-size:12px;cursor:pointer">Sửa</button></div>`:d.status==="Đã đăng"?`<button style="padding:4px 10px;background:transparent;color:#7C3AED;border:1.5px solid #7C3AED;border-radius:6px;font-size:12px;cursor:pointer">Nhập KQ</button>`:""}</td></tr>`).join("")}
+      </tbody></table></div>`:""}
+    ${tab===3?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      ${card(`<h4 style="margin:0 0 14px">Tổng quan ngân sách</h4>
+        ${[["Tổng ngân sách",vnd(c.budget)],["Đã chi",vnd(c.spent)],["Còn lại",vnd(c.budget-c.spent)]].map(([l,v])=>`<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #F3F4F6;font-size:13px"><span style="color:#6B7280">${l}</span><span style="font-weight:700">${v}</span></div>`).join("")}
+        <div style="margin-top:14px"><div style="display:flex;justify-content:space-between;font-size:12px;color:#6B7280;margin-bottom:6px"><span>Đã sử dụng</span><span>${pct(c.spent,c.budget)}%</span></div>${progressBar(c.spent,c.budget,"#7C3AED",10)}</div>`)}
+      ${card(`<h4 style="margin:0 0 14px">Phân bổ theo KOL</h4>${pieChart(KOLS.slice(0,5).map((k,i)=>({label:k.nick,v:(i+1)*8000000})),70)}`)}
+      ${card(`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><h4 style="margin:0">Chi tiết thanh toán</h4><button style="padding:6px 12px;background:#7C3AED;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:600">+ Tạo request</button></div>
+        ${PAYS.slice(0,3).map(p=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #F3F4F6"><div><div style="font-size:13px;font-weight:600">${p.code} — ${p.kol}</div><div style="font-size:11px;color:#6B7280">${p.type}</div></div><div style="text-align:right"><div style="font-weight:700;font-size:14px;color:#7C3AED">${vnd(p.amt)}</div>${statusBadge(p.status)}</div></div>`).join("")}`, "grid-column:1/-1")}
+    </div>`:""}
+    ${tab===4?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      ${card(`<h4 style="margin:0 0 14px">KPI Target vs Thực tế</h4>
+        ${[["Views",c.av,c.tv],["Engagement",c.ae,c.te],["Reach",Math.round(c.av*1.8),Math.round(c.tv*1.6)]].map(([n,a,t2])=>`<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="color:#374151;font-weight:600">${n}</span><span style="color:#6B7280">${fmt(a)} / ${fmt(t2)} (${pct(a,t2)}%)</span></div>${progressBar(a,t2,"#7C3AED",10)}</div>`).join("")}`, "grid-column:1/-1")}
+      ${card(`<h4 style="margin:0 0 14px">Views theo KOL</h4>${barChart(KOLS.slice(0,4).map(k=>({label:k.nick,v1:k.views,color:k.ch==="TikTok"?"#7C3AED":"#0EA5E9"})),420,160)}`)}
+      ${card(`<h4 style="margin:0 0 14px">🏆 Top Performers</h4>${KOLS.slice(0,3).map((k,i)=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:${i<2?"1px solid #F3F4F6":"none"}"><div style="width:24px;height:24px;border-radius:50%;background:${["#FBBF24","#9CA3AF","#CD7C32"][i]};color:#fff;font-weight:800;font-size:11px;display:flex;align-items:center;justify-content:center">${i+1}</div>${avatar(k.av,32)}<div style="flex:1"><div style="font-size:13px;font-weight:600">${k.name}</div><div style="font-size:11px;color:#6B7280">${k.er}% ER</div></div><span style="background:#F0FDF4;color:#10B981;font-size:11px;padding:2px 8px;border-radius:999px;font-weight:600">⭐ Top</span></div>`).join("")}`)}
+    </div>`:""}
+  </div>`;
+}
+
+function renderCampaigns(){
+  const canCreate=["super_admin","marketing_manager"].includes(state.user.role);
+  const tf=state.subview?.tf||"Tất cả";
+  const tabs2=["Tất cả","Đang chạy","Lên kế hoạch","Hoàn thành","Tạm dừng"];
+  const filtered=tf==="Tất cả"?CAMPS:CAMPS.filter(c=>c.status===tf);
+  const showWiz=state.subview?.showWiz;
+  return`<div style="padding:24px;flex:1;overflow-y:auto">
+    ${showWiz?`<div style="position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:999">
+      <div style="background:#fff;border-radius:16px;width:560px;max-height:85vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.2)">
+        <div style="padding:24px 28px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px"><h3 style="margin:0;font-size:18px;font-weight:800">🚀 Tạo Campaign mới</h3><button onclick="setState({subview:{...state.subview,showWiz:false}})" style="background:none;border:none;font-size:20px;cursor:pointer;color:#6B7280">✕</button></div>
+          <div style="display:flex;gap:0;margin-bottom:24px">
+            ${["Thông tin","KPI & Budget","Thêm KOL","Review"].map((s,i)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;position:relative"><div style="width:28px;height:28px;border-radius:50%;background:${i===0?"#7C3AED":"#E5E7EB"};color:${i===0?"#fff":"#9CA3AF"};font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;z-index:1">${i+1}</div><div style="font-size:11px;color:${i===0?"#7C3AED":"#9CA3AF"};margin-top:4px;text-align:center">${s}</div></div>`).join("")}
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            ${[["Tên Campaign","text"],["Mô tả / Mục tiêu","text"],["Ngày bắt đầu","date"],["Ngày kết thúc","date"]].map(([l,t])=>`<div><label style="font-size:13px;font-weight:600;display:block;margin-bottom:6px">${l}</label><input type="${t}" style="width:100%;padding:10px 14px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:14px;outline:none"/></div>`).join("")}
+            <div><label style="font-size:13px;font-weight:600;display:block;margin-bottom:6px">Owner phụ trách</label><select style="width:100%;padding:10px 14px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:14px;background:#fff"><option>Trần Hà Linh — Marketing Manager</option><option>Nguyễn Minh Tuấn — Brand Manager</option></select></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:24px">
+            <button onclick="setState({subview:{...state.subview,showWiz:false}})" style="padding:9px 18px;background:#fff;border:1px solid #E5E7EB;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer">Hủy</button>
+            <button onclick="setState({subview:{...state.subview,showWiz:false}})" style="padding:9px 18px;background:#7C3AED;color:#fff;border:none;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer">Tiếp theo →</button>
+          </div>
+        </div>
+      </div>
+    </div>`:""}
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <div style="display:flex;gap:0;border-bottom:2px solid #E5E7EB">
+        ${tabs2.map(t=>`<button onclick="setState({subview:{...state.subview,tf:'${t}'}})" style="padding:8px 16px;border:none;background:none;cursor:pointer;font-weight:${tf===t?700:400};color:${tf===t?"#7C3AED":"#6B7280"};border-bottom:${tf===t?"2px solid #7C3AED":"2px solid transparent"};margin-bottom:-2px;font-size:14px">${t}</button>`).join("")}
+      </div>
+      ${canCreate?`<button onclick="setState({subview:{...state.subview,showWiz:true}})" style="padding:8px 16px;background:#7C3AED;color:#fff;border:none;border-radius:8px;font-weight:600;font-size:13px">+ Tạo Campaign</button>`:""}
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px">
+      ${filtered.map(c=>`<div onclick="setState({subview:{cid:'${c.id}',camp:${JSON.stringify(c).replace(/"/g,"'")},ctab:0}})" style="background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);padding:20px;cursor:pointer;transition:box-shadow .2s" onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,.1)'" onmouseout="this.style.boxShadow='0 1px 4px rgba(0,0,0,.06)'">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+          <div style="display:flex;gap:10px;align-items:center"><div style="width:12px;height:40px;border-radius:4px;background:${c.color};flex-shrink:0"></div><div><div style="font-weight:700;font-size:15px">${c.name}</div><div style="font-size:12px;color:#6B7280">${c.sd} → ${c.ed}</div></div></div>
+          ${statusBadge(c.status)}
+        </div>
+        <div style="display:flex;gap:16px;margin-bottom:14px;flex-wrap:wrap">
+          ${[["KOL",c.kols],["Budget",vnd(c.budget)],["Đã chi",vnd(c.spent)]].map(([l,v])=>`<div><div style="font-size:11px;color:#6B7280">${l}</div><div style="font-size:13px;font-weight:700">${v}</div></div>`).join("")}
+        </div>
+        <div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:12px;color:#6B7280;margin-bottom:4px"><span>Views</span><span>${fmt(c.av)} / ${fmt(c.tv)}</span></div>${progressBar(c.av,c.tv)}</div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;color:#6B7280;margin-bottom:4px"><span>Engagement</span><span>${fmt(c.ae)} / ${fmt(c.te)}</span></div>${progressBar(c.ae,c.te,"#0EA5E9")}</div>
+      </div>`).join("")}
+    </div>
+  </div>`;
+}
+
+// ─── BRIEFS ───────────────────────────────────────────────────────────────────
+function renderBriefDetail(b){
+  const canApprove=["super_admin","marketing_manager","brand_manager"].includes(state.user.role);
+  return`<div style="padding:24px;flex:1;overflow-y:auto">
+    <button onclick="setState({subview:null})" style="background:none;border:none;color:#7C3AED;cursor:pointer;font-size:14px;margin-bottom:16px">← Quay lại</button>
+    <div style="display:grid;grid-template-columns:1fr 360px;gap:16px">
+      <div>
+        ${card(`<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+          <div><h3 style="margin:0 0 6px;font-size:18px;font-weight:800">${b.name}</h3><div style="font-size:13px;color:#6B7280">Campaign: <strong>${b.camp}</strong> · KOL: <strong>${b.kol}</strong></div></div>${statusBadge(b.status)}
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          ${[["Content type",b.ct],["Deadline",b.dl],["Reviewer",b.rev],["Ngày đăng dự kiến","2026-05-25"]].map(([l,v])=>`<div><div style="font-size:12px;color:#6B7280">${l}</div><div style="font-size:14px;font-weight:600">${v}</div></div>`).join("")}
+        </div>`, "margin-bottom:16px")}
+        ${card(`<h4 style="margin:0 0 14px;color:#111827">📋 Nội dung Brief</h4>
+          ${[["Sản phẩm","KOL Glow Series — Vitamin C 20%"],["Key Message","Làn da sáng khỏe sau 7 ngày. Thành phần tự nhiên, an toàn cho da nhạy cảm."],["Hashtag bắt buộc","#KOLGlow #VitaminC #DaNhayLanDaSang @KOLGlow_Official"],["Nội dung cấm","Không so sánh đối thủ. Không dùng từ 'trị mụn'."],["Tone & Style","Tự nhiên, chân thực, hài hước nhẹ. Không quá formal."]].map(([l,v])=>`<div style="margin-bottom:12px"><div style="font-size:12px;font-weight:600;color:#374151;margin-bottom:4px">${l}</div><div style="font-size:13px;color:#6B7280;background:#F8FAFC;border-radius:8px;padding:8px 12px">${v}</div></div>`).join("")}`, "margin-bottom:16px")}
+        ${card(`<h4 style="margin:0 0 14px">🎬 Yêu cầu kỹ thuật</h4>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+            ${[["Định dạng","9:16 (dọc)"],["Thời lượng","30–60 giây"],["Format","MP4/MOV"],["Chất lượng","1080p+"],["Caption","Theo template"],["CTA","Link bio + KOL10"]].map(([l,v])=>`<div style="background:#F8FAFC;border-radius:8px;padding:10px"><div style="font-size:11px;color:#6B7280;margin-bottom:3px">${l}</div><div style="font-size:13px;font-weight:600">${v}</div></div>`).join("")}
+          </div>`)}
+      </div>
+      <div>
+        ${canApprove&&b.status==="Chờ duyệt"?card(`<h4 style="margin:0 0 14px;color:#F59E0B">⏳ Cần duyệt content</h4>
+          <div style="background:#F8FAFC;border-radius:8px;padding:12px;margin-bottom:12px;text-align:center">
+            <div style="background:linear-gradient(135deg,#7C3AED22,#0EA5E922);border-radius:8px;height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center">
+              <div style="font-size:32px">🎬</div><div style="font-size:12px;color:#6B7280">kolkol_video_v2.mp4</div><div style="font-size:11px;color:#9CA3AF">45.2 MB · 00:47</div>
+            </div>
+            <button style="margin-top:8px;width:100%;padding:6px;background:#fff;border:1px solid #E5E7EB;border-radius:6px;font-size:12px;cursor:pointer">▶ Xem trước</button>
+          </div>
+          <textarea style="width:100%;border:1px solid #E5E7EB;border-radius:8px;padding:10px;font-size:13px;resize:none;outline:none;margin-bottom:10px" rows="3" placeholder="Nhận xét / ghi chú..."></textarea>
+          <div style="display:flex;gap:8px;margin-bottom:8px">
+            <button style="flex:1;padding:8px;background:#10B981;color:#fff;border:none;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer">✓ Duyệt</button>
+            <button style="flex:1;padding:8px;background:#fff;border:1px solid #E5E7EB;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer">✏ Yêu cầu sửa</button>
+          </div>
+          <button style="width:100%;padding:8px;background:#EF4444;color:#fff;border:none;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer">✕ Từ chối</button>`, "border:2px solid #F59E0B;margin-bottom:14px"):""}
+        ${card(`<h4 style="margin:0 0 14px">📜 Lịch sử duyệt</h4>
+          ${[["Nguyễn Thị Hoa","Nộp content lần 2","10:30 · 18/05","#0EA5E9"],["Trần Hà Linh","Yêu cầu chỉnh sửa caption","09:15 · 17/05","#F59E0B"],["Nguyễn Thị Hoa","Nộp content lần 1","15:00 · 16/05","#0EA5E9"],["System","Brief đã gửi KOL","09:00 · 15/05","#6B7280"]].map(([a,ac,t,c])=>`<div style="display:flex;gap:10px;margin-bottom:12px"><div style="width:8px;height:8px;border-radius:50%;background:${c};margin-top:5px;flex-shrink:0"></div><div><div style="font-size:13px;font-weight:600">${a}</div><div style="font-size:12px;color:#6B7280">${ac}</div><div style="font-size:11px;color:#9CA3AF;margin-top:2px">${t}</div></div></div>`).join("")}`)}
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderBriefs(){
+  const canCreate=["super_admin","marketing_manager","kol_executive"].includes(state.user.role);
+  const sf=state.subview?.sf||"Tất cả";
+  const filtered=sf==="Tất cả"?BRIEFS:BRIEFS.filter(b=>b.status===sf);
+  return`<div style="padding:24px;flex:1;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${["Tất cả","Nháp","Đã gửi KOL","Chờ duyệt","Hoàn thành"].map(s=>`<button onclick="setState({subview:{...state.subview,sf:'${s}'}})" style="padding:6px 14px;border:1.5px solid ${sf===s?"#7C3AED":"#E5E7EB"};border-radius:999px;background:${sf===s?"#7C3AED":"#fff"};color:${sf===s?"#fff":"#6B7280"};font-size:13px;cursor:pointer;font-weight:${sf===s?600:400}">${s}</button>`).join("")}
+      </div>
+      ${canCreate?`<button style="padding:8px 16px;background:#7C3AED;color:#fff;border:none;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer">+ Tạo Brief mới</button>`:""}
+    </div>
+    <div style="display:flex;gap:14px;margin-bottom:20px;flex-wrap:wrap">
+      ${[["Chờ duyệt","1","#F59E0B"],["Đã gửi KOL","1","#3B82F6"],["Nháp","1","#94A3B8"],["Hoàn thành","1","#10B981"]].map(([l,v,c])=>`<div style="background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.06);padding:14px 18px;flex:1;min-width:100px"><div style="font-size:26px;font-weight:800;color:${c};margin-bottom:2px">${v}</div><div style="font-size:12px;color:#6B7280">${l}</div></div>`).join("")}
+    </div>
+    <div style="background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);overflow:hidden">
+      <table><thead><tr style="background:#F3F0FF">${["Tên Brief","Campaign","KOL","Type","Deadline","Trạng thái","Reviewer","Action"].map(h=>`<th style="padding:10px 14px;font-size:12px;font-weight:700;color:#374151;text-align:left;white-space:nowrap">${h}</th>`).join("")}</tr></thead>
+      <tbody>${filtered.map((b,i)=>`<tr style="border-bottom:1px solid #F3F4F6;background:${i%2?"#FAFAFA":"#fff"}">
+        <td style="padding:12px 14px"><span style="font-size:13px;font-weight:600;color:#7C3AED;cursor:pointer" onclick="setState({subview:{bid:'${b.id}',brief:${JSON.stringify(b).replace(/"/g,"'")},sf:'${sf}'}})">${b.name}</span></td>
+        <td style="padding:12px 14px;font-size:13px;color:#6B7280">${b.camp}</td>
+        <td style="padding:12px 14px"><div style="display:flex;gap:6px;align-items:center">${avatar(b.kol.slice(0,2),24)}<span style="font-size:13px">${b.kol}</span></div></td>
+        <td style="padding:12px 14px;font-size:13px">${b.ct}</td>
+        <td style="padding:12px 14px;font-size:13px;color:${new Date(b.dl)<new Date()?"#EF4444":"#374151"}">${b.dl}</td>
+        <td style="padding:12px 14px">${statusBadge(b.status)}</td>
+        <td style="padding:12px 14px;font-size:13px;color:#6B7280">${b.rev}</td>
+        <td style="padding:12px 14px"><button onclick="setState({subview:{bid:'${b.id}',brief:${JSON.stringify(b).replace(/"/g,"'")},sf:'${sf}'}})" style="background:none;border:none;color:#7C3AED;cursor:pointer;font-size:13px;font-weight:600">Xem →</button></td>
+      </tr>`).join("")}</tbody></table>
+    </div>
+  </div>`;
+}
+
+// ─── PAYMENTS ─────────────────────────────────────────────────────────────────
+function renderPayments(){
+  const canCreate=["super_admin","marketing_manager","kol_executive"].includes(state.user.role);
+  const canApprove=["super_admin","finance"].includes(state.user.role);
+  const tf=state.subview?.tf||"Tất cả";
+  const filtered=tf==="Tất cả"?PAYS:PAYS.filter(p=>p.status===tf);
+  const showForm=state.subview?.showForm;
+  const SC2={"Chờ duyệt":"#F59E0B","Đã duyệt":"#10B981","Đang xử lý":"#0EA5E9","Hoàn thành":"#6B7280","Từ chối":"#EF4444"};
+  const totalPend=PAYS.filter(p=>p.status==="Chờ duyệt").reduce((s,p)=>s+p.amt,0);
+  const totalDone=PAYS.filter(p=>p.status==="Hoàn thành").reduce((s,p)=>s+p.amt,0);
+  return`<div style="padding:24px;flex:1;overflow-y:auto">
+    ${showForm?`<div style="position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:999">
+      <div style="background:#fff;border-radius:16px;width:500px;max-height:85vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.2);padding:28px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px"><h3 style="margin:0;font-size:17px;font-weight:800">💳 Tạo Payment Request</h3><button onclick="setState({subview:{...state.subview,showForm:false}})" style="background:none;border:none;font-size:20px;cursor:pointer">✕</button></div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          ${[["KOL","select",["Nguyễn Thị Hoa","Lê Phương Anh","Vũ Thị Mai"]],["Campaign","select",["Summer Skincare 2026","Fashion Week Collab"]],["Loại thanh toán","select",["Tạm ứng","Quyết toán","Phụ phí phát sinh"]],["Số tiền (VND)","number",[]],["Ngân hàng thụ hưởng","text",[]],["Số tài khoản","text",[]],["Tên chủ tài khoản","text",[]]].map(([l,t,opts])=>`<div><label style="font-size:13px;font-weight:600;display:block;margin-bottom:6px">${l}</label>${t==="select"?`<select style="width:100%;padding:10px 14px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:14px;background:#fff">${opts.map(o=>`<option>${o}</option>`).join("")}</select>`:`<input type="${t}" style="width:100%;padding:10px 14px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:14px"/>`}</div>`).join("")}
+          <div><label style="font-size:13px;font-weight:600;display:block;margin-bottom:6px">Upload chứng từ</label><div style="border:2px dashed #E5E7EB;border-radius:8px;padding:20px;text-align:center;background:#F8FAFC"><div style="font-size:28px;margin-bottom:6px">📎</div><div style="font-size:13px;color:#6B7280">Kéo thả hoặc click để upload</div><div style="font-size:11px;color:#9CA3AF">PDF, JPG, PNG — max 50MB</div></div></div>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:20px">
+          <button onclick="setState({subview:{...state.subview,showForm:false}})" style="padding:9px 18px;background:#fff;border:1px solid #E5E7EB;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer">Hủy</button>
+          <button onclick="setState({subview:{...state.subview,showForm:false}})" style="padding:9px 18px;background:#7C3AED;color:#fff;border:none;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer">Gửi yêu cầu</button>
+        </div>
+      </div>
+    </div>`:""}
+    <div style="display:flex;gap:14px;margin-bottom:20px;flex-wrap:wrap">
+      <div style="background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);padding:18px 20px;flex:1"><div style="font-size:12px;color:#6B7280;margin-bottom:4px">Chờ duyệt</div><div style="font-size:22px;font-weight:800;color:#F59E0B">${vnd(totalPend)}</div></div>
+      <div style="background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);padding:18px 20px;flex:1"><div style="font-size:12px;color:#6B7280;margin-bottom:4px">Đã hoàn thành</div><div style="font-size:22px;font-weight:800;color:#10B981">${vnd(totalDone)}</div></div>
+      <div style="background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);padding:18px 20px;flex:1"><div style="font-size:12px;color:#6B7280;margin-bottom:4px">Tổng đã chi</div><div style="font-size:22px;font-weight:800;color:#7C3AED">${vnd(totalPend+totalDone)}</div></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div style="display:flex;gap:0;border-bottom:2px solid #E5E7EB">
+        ${["Tất cả","Chờ duyệt","Đã duyệt","Đang xử lý","Hoàn thành","Từ chối"].map(t=>`<button onclick="setState({subview:{...state.subview,tf:'${t}'}})" style="padding:8px 14px;border:none;background:none;cursor:pointer;font-weight:${tf===t?700:400};color:${tf===t?"#7C3AED":"#6B7280"};border-bottom:${tf===t?"2px solid #7C3AED":"2px solid transparent"};margin-bottom:-2px;font-size:13px">${t}</button>`).join("")}
+      </div>
+      ${canCreate?`<button onclick="setState({subview:{...state.subview,showForm:true}})" style="padding:8px 14px;background:#7C3AED;color:#fff;border:none;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer">+ Tạo Payment Request</button>`:""}
+    </div>
+    <div style="background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);overflow:hidden">
+      <table><thead><tr style="background:#F3F0FF">${["Mã yêu cầu","KOL","Campaign","Loại","Số tiền","Ngân hàng","Ngày tạo","Trạng thái","Action"].map(h=>`<th style="padding:10px 14px;font-size:12px;font-weight:700;text-align:left;white-space:nowrap">${h}</th>`).join("")}</tr></thead>
+      <tbody>${filtered.map((p,i)=>`<tr style="border-bottom:1px solid #F3F4F6;background:${i%2?"#FAFAFA":"#fff"}">
+        <td style="padding:12px 14px"><span style="font-weight:700;font-size:13px;color:#7C3AED">${p.code}</span></td>
+        <td style="padding:12px 14px"><div style="display:flex;gap:8px;align-items:center">${avatar(p.kol.slice(0,2),26)}<span style="font-size:13px;font-weight:600">${p.kol}</span></div></td>
+        <td style="padding:12px 14px;font-size:13px;color:#6B7280">${p.camp}</td>
+        <td style="padding:12px 14px"><span style="background:#F3F4F6;padding:3px 8px;border-radius:6px;font-size:12px;font-weight:500">${p.type}</span></td>
+        <td style="padding:12px 14px;font-size:14px;font-weight:700;color:#7C3AED">${vnd(p.amt)}</td>
+        <td style="padding:12px 14px;font-size:12px;color:#6B7280">${p.bank} · ${p.acc.slice(0,4)}****</td>
+        <td style="padding:12px 14px;font-size:12px;color:#6B7280">${p.date}</td>
+        <td style="padding:12px 14px"><span style="background:${(SC2[p.status]||"#6B7280")}22;color:${SC2[p.status]||"#6B7280"};font-size:11px;font-weight:600;padding:2px 10px;border-radius:999px">${p.status}</span></td>
+        <td style="padding:12px 14px">${canApprove&&p.status==="Chờ duyệt"?`<div style="display:flex;gap:4px"><button style="padding:4px 10px;background:#10B981;color:#fff;border:none;border-radius:6px;font-size:12px;cursor:pointer">✓</button><button style="padding:4px 10px;background:#EF4444;color:#fff;border:none;border-radius:6px;font-size:12px;cursor:pointer">✕</button></div>`:canApprove&&p.status==="Đã duyệt"?`<button style="padding:4px 10px;background:transparent;color:#7C3AED;border:1px solid #7C3AED;border-radius:6px;font-size:12px;cursor:pointer">Nhập CK</button>`:""}</td>
+      </tr>`).join("")}</tbody></table>
+    </div>
+  </div>`;
+}
+
+// ─── ANALYTICS ────────────────────────────────────────────────────────────────
+function renderAnalytics(){
+  const canViewCost=["super_admin","marketing_manager","brand_manager","finance"].includes(state.user.role);
+  const spendData=[{label:"T1",v1:25000000,color:"#7C3AED"},{label:"T2",v1:32000000,color:"#7C3AED"},{label:"T3",v1:18000000,color:"#7C3AED"},{label:"T4",v1:33000000,color:"#7C3AED"},{label:"T5",v1:42000000,color:"#7C3AED"}];
+  const reachData=[{label:"T1",v:120000},{label:"T2",v:185000},{label:"T3",v:145000},{label:"T4",v:380000},{label:"T5",v:510000}];
+  const channelCPE=[{label:"TikTok",v1:1800,color:"#7C3AED"},{label:"IG",v1:2400,color:"#EC4899"},{label:"YT",v1:3200,color:"#EF4444"},{label:"FB",v1:1200,color:"#3B82F6"}];
+  const sorted=KOLS.slice().sort((a,b)=>b.er-a.er);
+  return`<div style="padding:24px;flex:1;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${["Tháng 5/2026","Quý 2/2026","Tất cả"].map(r=>`<button style="padding:6px 14px;border:1.5px solid ${r==="Tháng 5/2026"?"#7C3AED":"#E5E7EB"};border-radius:999px;background:${r==="Tháng 5/2026"?"#7C3AED":"#fff"};color:${r==="Tháng 5/2026"?"#fff":"#6B7280"};font-size:13px;cursor:pointer">${r}</button>`).join("")}
+      </div>
+      <button style="padding:8px 14px;background:#fff;border:1px solid #E5E7EB;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer">⬇ Export báo cáo</button>
+    </div>
+    <div style="display:flex;gap:14px;margin-bottom:20px;flex-wrap:wrap">
+      ${kpiCard("Tổng chi phí",canViewCost?"150M":"—","tháng 5","💰","#7C3AED")}
+      ${kpiCard("Tổng Reach","1.2M","+24% vs T4","👁","#0EA5E9")}
+      ${kpiCard("Avg ER%","5.1%","benchmark: 5%","📈","#10B981")}
+      ${kpiCard("Avg CPE",canViewCost?"2,100đ":"—","vs target 2,000đ","🎯","#F59E0B")}
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+      ${canViewCost?card(`<h4 style="margin:0 0 14px">Chi phí theo tháng</h4>${barChart(spendData,460,160)}`):card(`<div style="display:flex;align-items:center;justify-content:center;height:180px;color:#9CA3AF;font-size:14px">🔒 Chỉ Finance & Manager xem được</div>`)}
+      ${card(`<h4 style="margin:0 0 14px">Reach tích lũy</h4>${lineChart(reachData,460,150)}`)}
+      ${canViewCost?card(`<h4 style="margin:0 0 14px">CPE theo kênh</h4>${barChart(channelCPE,460,150)}`):card(`<div style="display:flex;align-items:center;justify-content:center;height:180px;color:#9CA3AF;font-size:14px">🔒 Không có quyền truy cập</div>`)}
+      ${card(`<h4 style="margin:0 0 14px">Campaign ROI Overview</h4>
+        ${CAMPS.map(c=>`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span style="font-weight:600">${c.name}</span><span style="color:#6B7280">${pct(c.av,c.tv)}% views đạt</span></div>${progressBar(c.av,c.tv,"#7C3AED",8)}</div>`).join("")}`)}
+    </div>
+    <div style="background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);overflow:hidden">
+      <div style="padding:14px 16px;border-bottom:1px solid #F3F4F6;display:flex;justify-content:space-between;align-items:center">
+        <h4 style="margin:0">🏆 KOL Performance Ranking</h4>
+        <button style="padding:6px 12px;background:#fff;border:1px solid #E5E7EB;border-radius:8px;font-size:12px;cursor:pointer">⬇ Export CSV</button>
+      </div>
+      <table><thead><tr style="background:#F3F0FF">${["#","KOL","Kênh","Campaigns","Avg Views","Avg ER%","On-time","Badge"].map(h=>`<th style="padding:10px 14px;font-size:12px;font-weight:700;text-align:left">${h}</th>`).join("")}</tr></thead>
+      <tbody>${sorted.map((k,i)=>`<tr style="border-bottom:1px solid #F3F4F6;background:${i%2?"#FAFAFA":"#fff"}">
+        <td style="padding:12px 14px"><div style="width:28px;height:28px;border-radius:50%;background:${i===0?"#FBBF24":i===1?"#9CA3AF":i===2?"#CD7C32":"#F3F4F6"};color:${i<3?"#fff":"#374151"};font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center">${i+1}</div></td>
+        <td style="padding:12px 14px"><div style="display:flex;gap:8px;align-items:center">${avatar(k.av,32)}<div><div style="font-size:13px;font-weight:600">${k.name}</div><div style="font-size:11px;color:#6B7280">@${k.nick}</div></div></div></td>
+        <td style="padding:12px 14px;font-size:13px">${k.ch}</td>
+        <td style="padding:12px 14px;font-size:13px;font-weight:600">${k.cmp}</td>
+        <td style="padding:12px 14px;font-size:13px">${fmt(k.views)}</td>
+        <td style="padding:12px 14px"><span style="font-weight:700;font-size:14px;color:${k.er>=5?"#10B981":k.er>=3?"#F59E0B":"#EF4444"}">${k.er}%</span></td>
+        <td style="padding:12px 14px"><span style="color:${k.ot>=70?"#10B981":"#EF4444"};font-weight:700;font-size:13px">${k.ot}%</span></td>
+        <td style="padding:12px 14px">${k.er>=5?`<span style="background:#F0FDF4;color:#10B981;font-size:11px;padding:2px 8px;border-radius:999px;font-weight:600">⭐ Top</span>`:""} ${k.ot<70?`<span style="background:#FEF2F2;color:#EF4444;font-size:11px;padding:2px 8px;border-radius:999px;font-weight:600">⚠️ Lưu ý</span>`:""}</td>
+      </tr>`).join("")}</tbody></table>
+    </div>
+  </div>`;
+}
+
+// ─── LIBRARY ─────────────────────────────────────────────────────────────────
+function renderLibrary(){
+  const files=[
+    {name:"Brief Template TikTok v3.docx",folder:"Brief Templates",size:"245 KB",date:"2026-05-10",type:"DOCX",color:"#3B82F6",icon:"📝"},
+    {name:"Brief Template YouTube.docx",folder:"Brief Templates",size:"198 KB",date:"2026-04-22",type:"DOCX",color:"#3B82F6",icon:"📝"},
+    {name:"Hợp đồng KOL 2026.docx",folder:"Hợp đồng mẫu",size:"312 KB",date:"2026-03-15",type:"DOCX",color:"#7C3AED",icon:"📜"},
+    {name:"NDA Template v2.pdf",folder:"Hợp đồng mẫu",size:"180 KB",date:"2026-02-01",type:"PDF",color:"#EF4444",icon:"📄"},
+    {name:"Logo KOLGlow Primary.png",folder:"Brand Assets",size:"2.4 MB",date:"2026-01-20",type:"PNG",color:"#10B981",icon:"🖼️"},
+    {name:"Brand Guidelines 2026.pdf",folder:"Brand Assets",size:"8.7 MB",date:"2026-01-15",type:"PDF",color:"#EF4444",icon:"📄"},
+    {name:"Product Images Summer.zip",folder:"Brand Assets",size:"124 MB",date:"2026-04-28",type:"ZIP",color:"#F59E0B",icon:"📦"},
+  ];
+  const af=state.subview?.af||"Tất cả";
+  const shown=af==="Tất cả"?files:files.filter(f=>f.folder===af);
+  return`<div style="padding:24px;flex:1;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <div style="display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #E5E7EB;border-radius:8px;padding:7px 12px;width:260px">
+        🔍<input placeholder="Tìm tài liệu..." style="border:none;outline:none;font-size:13px;flex:1"/>
+      </div>
+      <button style="padding:8px 14px;background:#7C3AED;color:#fff;border:none;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer">⬆ Upload file</button>
+    </div>
+    <div style="display:grid;grid-template-columns:200px 1fr;gap:16px">
+      <div>${card(`<div style="padding:0">${["Tất cả","Brief Templates","Hợp đồng mẫu","Brand Assets","Hóa đơn"].map(f=>`<button onclick="setState({subview:{...state.subview,af:'${f}'}})" style="width:100%;padding:8px 12px;border:none;background:${af===f?"#F3F0FF":"transparent"};color:${af===f?"#7C3AED":"#374151"};text-align:left;font-size:13px;cursor:pointer;font-weight:${af===f?600:400};border-radius:6px">
+          ${f==="Tất cả"?"📁":f==="Brief Templates"?"📋":f==="Hợp đồng mẫu"?"📜":f==="Brand Assets"?"🎨":"🧾"} ${f}
+        </button>`).join("")}</div>`, "padding:12px")}
+      ${card(`<div style="font-size:12px;color:#6B7280;margin-bottom:8px">Dung lượng</div>${progressBar(3.2,10,"#7C3AED",8)}<div style="font-size:12px;font-weight:600;margin-top:6px">3.2 GB / 10 GB</div>`, "margin-top:12px")}</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px">
+        ${shown.map(f=>`<div style="background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.06);padding:16px;cursor:pointer" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,.1)'" onmouseout="this.style.boxShadow='0 1px 4px rgba(0,0,0,.06)'">
+          <div style="font-size:36px;margin-bottom:10px">${f.icon}</div>
+          <div style="font-size:13px;font-weight:600;color:#111827;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${f.name}</div>
+          <div style="font-size:11px;color:#9CA3AF;margin-bottom:8px">${f.size} · ${f.date}</div>
+          <span style="background:${f.color}22;color:${f.color};font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px">${f.type}</span>
+          <div style="display:flex;gap:6px;margin-top:10px">
+            <button style="flex:1;padding:5px;background:#F8FAFC;border:1px solid #E5E7EB;border-radius:6px;font-size:11px;cursor:pointer">⬇ Tải về</button>
+            <button style="padding:5px 8px;background:#F8FAFC;border:1px solid #E5E7EB;border-radius:6px;font-size:11px;cursor:pointer">⋯</button>
+          </div>
+        </div>`).join("")}
+        <div style="background:#F8FAFC;border-radius:10px;border:2px dashed #E5E7EB;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:140px;padding:16px;cursor:pointer">
+          <div style="font-size:28px;margin-bottom:8px">➕</div><div style="font-size:13px;color:#9CA3AF">Upload file mới</div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ─── ADMIN ────────────────────────────────────────────────────────────────────
+function renderAdmin(){
+  if(state.user.role!=="super_admin")return`<div style="padding:40px;text-align:center;flex:1"><div style="font-size:48px;margin-bottom:16px">🔒</div><h3 style="color:#EF4444">Không có quyền truy cập</h3><p style="color:#6B7280;margin-top:8px">Chỉ Super Admin mới có thể truy cập Admin Panel.</p></div>`;
+  const at=state.subview?.at||"users";
+  const MOCK_USERS=[
+    {name:"Trần Hà Linh",email:"linh@company.com",role:"marketing_manager",active:true,login:"18/05 09:12"},
+    {name:"Nguyễn Minh Tuấn",email:"tuan@company.com",role:"brand_manager",active:true,login:"17/05 14:30"},
+    {name:"Lê Thu Hà",email:"ha@company.com",role:"kol_executive",active:true,login:"18/05 08:45"},
+    {name:"Agency XYZ",email:"contact@agencyxyz.com",role:"agency_partner",active:true,login:"15/05 10:00"},
+    {name:"Phạm Tài Chính",email:"finance@company.com",role:"finance",active:true,login:"18/05 11:20"},
+    {name:"BGĐ Viewer",email:"bod@company.com",role:"viewer",active:false,login:"01/04 09:00"},
+  ];
+  const RC={"super_admin":"#7C3AED","marketing_manager":"#0EA5E9","brand_manager":"#F472B6","kol_executive":"#10B981","agency_partner":"#F59E0B","finance":"#6366F1","viewer":"#94A3B8"};
+  const AUDIT=[
+    {time:"18/05 11:30",user:"Lê Thu Hà",action:"payment.create",detail:"Tạo PAY-000123 — 15,000,000đ",ip:"192.168.1.10",ac:"#0EA5E9"},
+    {time:"18/05 10:15",user:"Trần Hà Linh",action:"brief.approve",detail:"Duyệt Brief TikTok Skincare",ip:"192.168.1.5",ac:"#10B981"},
+    {time:"17/05 16:00",user:"Nguyễn Minh Tuấn",action:"kol.update",detail:"Cập nhật hồ sơ Nguyễn Thị Hoa",ip:"192.168.1.8",ac:"#F59E0B"},
+    {time:"17/05 09:30",user:"Admin",action:"user.invite",detail:"Mời agency@newpartner.com (agency_partner)",ip:"192.168.1.1",ac:"#7C3AED"},
+    {time:"16/05 14:20",user:"Phạm Tài Chính",action:"payment.approve",detail:"Duyệt PAY-000124 — 35,000,000đ",ip:"192.168.1.15",ac:"#10B981"},
+  ];
+  const tabs3=[{id:"users",l:"👥 Quản lý User"},{id:"workspace",l:"⚙️ Workspace"},{id:"tags",l:"🏷️ Tags"},{id:"audit",l:"📋 Audit Log"}];
+  return`<div style="padding:24px;flex:1;overflow-y:auto">
+    <div style="display:flex;gap:0;border-bottom:2px solid #E5E7EB;margin-bottom:24px">
+      ${tabs3.map(t=>`<button onclick="setState({subview:{...state.subview,at:'${t.id}'}})" style="padding:10px 20px;border:none;background:none;cursor:pointer;font-weight:${at===t.id?700:400};color:${at===t.id?"#7C3AED":"#6B7280"};border-bottom:${at===t.id?"2px solid #7C3AED":"2px solid transparent"};margin-bottom:-2px;font-size:14px">${t.l}</button>`).join("")}
+    </div>
+    ${at==="users"?`<div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:16px">
+        <div style="display:flex;gap:8px;align-items:center;background:#fff;border:1px solid #E5E7EB;border-radius:8px;padding:7px 12px;width:260px">🔍<input placeholder="Tìm user..." style="border:none;outline:none;font-size:13px"/></div>
+        <button style="padding:8px 14px;background:#7C3AED;color:#fff;border:none;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer">✉️ Invite User</button>
+      </div>
+      <div style="background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);overflow:hidden">
+        <table><thead><tr style="background:#F3F0FF">${["Người dùng","Email","Vai trò","Trạng thái","Đăng nhập cuối","Action"].map(h=>`<th style="padding:10px 14px;font-size:12px;font-weight:700;text-align:left">${h}</th>`).join("")}</tr></thead>
+        <tbody>${MOCK_USERS.map((u,i)=>`<tr style="border-bottom:1px solid #F3F4F6;background:${i%2?"#FAFAFA":"#fff"}">
+          <td style="padding:12px 14px"><div style="display:flex;gap:8px;align-items:center">${avatar(u.name.slice(0,2),30,RC[u.role]||"#7C3AED")}<span style="font-size:13px;font-weight:600">${u.name}</span></div></td>
+          <td style="padding:12px 14px;font-size:13px;color:#6B7280">${u.email}</td>
+          <td style="padding:12px 14px"><span style="background:${(RC[u.role]||"#6B7280")}22;color:${RC[u.role]||"#6B7280"};font-size:11px;font-weight:600;padding:2px 10px;border-radius:999px">${ROLES[u.role]}</span></td>
+          <td style="padding:12px 14px"><span style="background:${u.active?"#F0FDF4":"#FEF2F2"};color:${u.active?"#10B981":"#EF4444"};font-size:11px;font-weight:600;padding:2px 10px;border-radius:999px">${u.active?"Hoạt động":"Vô hiệu"}</span></td>
+          <td style="padding:12px 14px;font-size:12px;color:#6B7280">${u.login}</td>
+          <td style="padding:12px 14px"><div style="display:flex;gap:4px"><button style="padding:4px 10px;background:#fff;border:1px solid #E5E7EB;border-radius:6px;font-size:12px;cursor:pointer">✏ Sửa</button><button style="padding:4px 10px;background:${u.active?"#FEF2F2":"#F0FDF4"};color:${u.active?"#EF4444":"#10B981"};border:none;border-radius:6px;font-size:12px;cursor:pointer">${u.active?"Vô hiệu":"Kích hoạt"}</button></div></td>
+        </tr>`).join("")}</tbody></table>
+      </div>
+    </div>`:""}
+    ${at==="workspace"?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      ${card(`<h4 style="margin:0 0 16px">Thông tin Workspace</h4>
+        ${[["Tên workspace","KOL Hub — HANA HP Group"],["Múi giờ","Asia/Ho_Chi_Minh (GMT+7)"],["Tiền tệ","VND"],["Domain","kolhub.hana-hp.com"]].map(([l,v])=>`<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #F3F4F6;font-size:13px"><span style="color:#6B7280">${l}</span><input value="${v}" style="border:none;outline:none;font-size:13px;text-align:right;color:#111827;font-weight:600;background:transparent"/></div>`).join("")}
+        <div style="margin-top:14px"><button style="padding:8px 16px;background:#7C3AED;color:#fff;border:none;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer">Lưu thay đổi</button></div>`)}
+      ${card(`<h4 style="margin:0 0 14px">Cấu hình Tier KOL</h4>
+        ${[["Nano","< 10,000","#94A3B8"],["Micro","10K–100K","#3B82F6"],["Macro","100K–500K","#7C3AED"],["Mega","500K–1M","#EC4899"],["Celebrity","> 1M","#F59E0B"]].map(([t,r,c])=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #F3F4F6"><span style="background:${c}22;color:${c};font-size:11px;font-weight:600;padding:2px 10px;border-radius:999px">${t}</span><input value="${r}" style="width:160px;padding:5px 10px;border:1px solid #E5E7EB;border-radius:6px;font-size:13px;text-align:right"/></div>`).join("")}`)}
+      ${card(`<h4 style="margin:0 0 14px">Notification Settings</h4>
+        ${[["Email khi deadline 24h",true],["Email khi content cần duyệt",true],["Email khi payment tạo mới",true],["Email khi payment hoàn thành",false],["In-app tất cả",true]].map(([l,v])=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #F3F4F6;align-items:center;font-size:13px"><span>${l}</span><div style="width:40px;height:22px;border-radius:11px;background:${v?"#7C3AED":"#D1D5DB"};position:relative;cursor:pointer"><div style="width:18px;height:18px;border-radius:50%;background:#fff;position:absolute;top:2px;left:${v?20:2}px;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)"></div></div></div>`).join("")}`)}
+    </div>`:""}
+    ${at==="tags"?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      ${[["🏷️ Ngành hàng",["Beauty","Lifestyle","Fashion","Tech","Gaming","Food","Fitness","Travel","Health","Entertainment"]],["🔖 Tags nội bộ",["VIP","Tiềm năng Q3","Cần thương lượng","Long-term partner","Ưu tiên booking"]]].map(([title,tags])=>card(`<div style="display:flex;justify-content:space-between;margin-bottom:14px"><h4 style="margin:0">${title}</h4><button style="padding:5px 10px;background:transparent;color:#7C3AED;border:1.5px solid #7C3AED;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer">+ Thêm</button></div><div style="display:flex;flex-wrap:wrap;gap:6px">${tags.map(t=>`<div style="display:flex;align-items:center;gap:4px;background:#F3F0FF;border-radius:999px;padding:4px 8px 4px 12px"><span style="font-size:12px;color:#7C3AED;font-weight:500">${t}</span><button style="background:none;border:none;cursor:pointer;color:#9CA3AF;font-size:13px;line-height:1">×</button></div>`).join("")}</div>`)).join("")}
+    </div>`:""}
+    ${at==="audit"?`<div style="background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);overflow:hidden">
+      <div style="padding:14px 16px;border-bottom:1px solid #F3F4F6;display:flex;justify-content:space-between;align-items:center"><h4 style="margin:0">Lịch sử thao tác hệ thống</h4><div style="display:flex;gap:8px"><button style="padding:6px 12px;background:#fff;border:1px solid #E5E7EB;border-radius:8px;font-size:12px;cursor:pointer">⚙ Lọc</button><button style="padding:6px 12px;background:#fff;border:1px solid #E5E7EB;border-radius:8px;font-size:12px;cursor:pointer">⬇ CSV</button></div></div>
+      <table><thead><tr style="background:#F3F0FF">${["Thời gian","Người dùng","Action","Chi tiết","IP"].map(h=>`<th style="padding:10px 14px;font-size:12px;font-weight:700;text-align:left">${h}</th>`).join("")}</tr></thead>
+      <tbody>${AUDIT.map((l,i)=>`<tr style="border-bottom:1px solid #F3F4F6;background:${i%2?"#FAFAFA":"#fff"}">
+        <td style="padding:10px 14px;font-size:12px;color:#6B7280;white-space:nowrap">${l.time}</td>
+        <td style="padding:10px 14px"><div style="display:flex;gap:6px;align-items:center">${avatar(l.user.slice(0,2),24)}<span style="font-size:12px;font-weight:600">${l.user}</span></div></td>
+        <td style="padding:10px 14px"><span style="background:${l.ac}22;color:${l.ac};font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px">${l.action}</span></td>
+        <td style="padding:10px 14px;font-size:12px;color:#6B7280">${l.detail}</td>
+        <td style="padding:10px 14px;font-size:12px;color:#9CA3AF;font-family:monospace">${l.ip}</td>
+      </tr>`).join("")}</tbody></table>
+    </div>`:""}
+  </div>`;
+}
+
+// ─── ROUTER ───────────────────────────────────────────────────────────────────
+const PAGE_TITLES={dashboard:"Dashboard",kols:"KOL Database",campaigns:"Campaign Management",briefs:"Briefing & Content Approval",payments:"Payment Management",analytics:"Analytics & Reports",library:"Thư viện tài liệu",admin:"Admin Panel"};
+
+function renderPage(){
+  const sv=state.subview;
+  // KOL detail
+  if(state.page==="kols"&&sv&&sv.id&&sv.id.startsWith("k_")){
+    const kid=sv.id.replace("k_","");
+    const kol=KOLS.find(k=>k.id===kid)||sv.kol;
+    if(kol)return renderKolDetail(kol);
+  }
+  // Campaign detail
+  if(state.page==="campaigns"&&sv&&sv.cid){
+    const camp=CAMPS.find(c=>c.id===sv.cid)||sv.camp;
+    if(camp)return renderCampaignDetail(camp);
+  }
+  // Brief detail
+  if(state.page==="briefs"&&sv&&sv.bid){
+    const brief=BRIEFS.find(b=>b.id===sv.bid)||sv.brief;
+    if(brief)return renderBriefDetail(brief);
+  }
+  switch(state.page){
+    case"dashboard":return renderDashboard();
+    case"kols":return renderKolDatabase();
+    case"campaigns":return renderCampaigns();
+    case"briefs":return renderBriefs();
+    case"payments":return renderPayments();
+    case"analytics":return renderAnalytics();
+    case"library":return renderLibrary();
+    case"admin":return renderAdmin();
+    default:return renderDashboard();
+  }
+}
+
+// ─── RENDER ───────────────────────────────────────────────────────────────────
+function render(){
+  const app=document.getElementById("app");
+  if(!state.user){app.innerHTML=renderLogin();return;}
+  app.innerHTML=`<div style="display:flex;height:100vh;overflow:hidden">
+    ${renderSidebar()}
+    <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0">
+      ${renderTopbar(PAGE_TITLES[state.page]||"KOL Hub")}
+      <div style="flex:1;overflow:hidden;display:flex;flex-direction:column">
+        ${renderPage()}
+      </div>
+    </div>
+  </div>`;
+  // Re-attach oninput handlers (event delegation would be cleaner, but this works)
+}
+
+// ─── KOL CARD CLICK HANDLER ──────────────────────────────────────────────────
+function handleKolCard(id){
+  const kol=KOLS.find(k=>k.id===id);
+  if(kol)setState({subview:{id:"k_"+id,tab:0}});
+}
+function handleCampCard(id){
+  const camp=CAMPS.find(c=>c.id===id);
+  if(camp)setState({subview:{cid:id,ctab:0}});
+}
+function handleBtn(id){
+  // generic button handler - no-op for most
+}
+
+// Close notification on outside click
+document.addEventListener("click",function(e){
+  if(state.notifications&&!e.target.closest('[data-notif]')){
+    // keep open for now (handled inline)
+  }
+});
+
+// ─── BOOT ─────────────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
